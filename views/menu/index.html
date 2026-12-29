@@ -1,0 +1,156 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>表情包菜单</title>
+    <style>
+      :root {
+        --bg: var(--astrbot-color-background, #f5f6f8);
+        --surface: var(--astrbot-color-surface, #ffffff);
+        --text: var(--astrbot-color-text, #1f2329);
+        --muted: var(--astrbot-color-text-secondary, #6b7280);
+        --border: var(--astrbot-color-border, #e5e7eb);
+        --primary: var(--astrbot-color-primary, #3b82f6);
+        --on-primary: var(--astrbot-color-on-primary, #ffffff);
+        --error: var(--astrbot-color-error, #dc2626);
+        --ok: #16a34a;
+        --warn: #d97706;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+      header.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+      header.top h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
+      header.top p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .stats { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+      .pill { padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+      .pill b { color: var(--text); font-size: 14px; margin-left: 3px; }
+      .pill.use b { color: var(--ok); }
+      .pill.draft b { color: var(--warn); }
+      .pill.fail b { color: var(--error); }
+
+      .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+      .menu-preview summary { cursor: pointer; color: var(--muted); font-size: 13px; user-select: none; }
+      .menu-preview pre { margin: 10px 0 0; padding: 12px; background: var(--bg); border-radius: 10px; font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; color: var(--text); }
+
+      .dropzone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 16px; border: 1.5px dashed var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 16px; transition: border-color .15s, background .15s; }
+      .dropzone.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+      .dropzone .dz-text { flex: 1 1 260px; }
+      .dropzone .dz-text strong { display: block; font-size: 14px; }
+      .dropzone .dz-text span { color: var(--muted); font-size: 12.5px; }
+      .dz-progress { font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+      .btn { appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 13px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: background .12s, border-color .12s, opacity .12s; white-space: nowrap; }
+      .btn:hover { border-color: var(--primary); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+      .btn.danger { color: var(--error); }
+      .btn.danger:hover { border-color: var(--error); }
+      .btn.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+
+      section.zone { margin-bottom: 26px; }
+      .zone-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+      .zone-head h2 { margin: 0; font-size: 16px; }
+      .zone-head .count { color: var(--muted); font-size: 12.5px; }
+      .zone-head .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+      .zone.use .zone-head h2::before { content: "●"; color: var(--ok); font-size: 11px; margin-right: 6px; vertical-align: 1px; }
+      .zone.draft .zone-head h2::before { content: "●"; color: var(--warn); font-size: 11px; margin-right: 6px; vertical-align: 1px; }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 14px; }
+      .empty { color: var(--muted); font-size: 13px; padding: 26px 14px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+      .card.off { opacity: .62; }
+      .card .thumb { position: relative; height: 170px; background: repeating-conic-gradient(#efeef1 0 25%, #f8f8fa 0 50%) 50% / 16px 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      [data-theme="dark"] .card .thumb { background: repeating-conic-gradient(#30333a 0 25%, #25272c 0 50%) 50% / 16px 16px; }
+      .card .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
+      .card .id-badge { position: absolute; left: 8px; top: 8px; background: rgba(20, 22, 28, .78); color: #fff; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: .3px; }
+      .card .status-badge { position: absolute; right: 8px; top: 8px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(20, 22, 28, .72); color: #fff; }
+      .card .status-badge.pending { background: #2563eb; }
+      .card .status-badge.failed { background: var(--error); }
+      .card .status-badge.manual { background: #7c3aed; }
+      .card .status-badge.done { background: rgba(22, 163, 74, .92); }
+      .card .body { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .cap-row { display: flex; gap: 6px; align-items: center; }
+      .cap-row input { flex: 1; min-width: 0; font: inherit; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+      .cap-row input:focus { outline: none; border-color: var(--primary); }
+      .cap-row input.dirty { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent); }
+      .cap-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); gap: 6px; }
+      .errline { color: var(--error); font-size: 11.5px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 2px; }
+      .spacer { flex: 1; }
+
+      .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(16px); background: #14161c; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: min(86vw, 520px); text-align: center; z-index: 50; }
+      .toast.show { opacity: .96; transform: translateX(-50%) translateY(0); }
+      .toast.err { background: var(--error); }
+
+      dialog.lightbox { border: none; padding: 0; background: transparent; max-width: 92vw; max-height: 92vh; }
+      dialog.lightbox::backdrop { background: rgba(0, 0, 0, .72); }
+      dialog.lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 10px; object-fit: contain; display: block; }
+      body.nobridge .dropzone, body.nobridge .grid, body.nobridge .actions { display: none; }
+      .banner { display: none; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--error) 12%, var(--surface)); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 40%, transparent); margin-bottom: 14px; font-size: 13px; }
+      body.nobridge .banner { display: block; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="banner" id="banner">页面桥接没有加载成功，请从 AstrBot 面板重新打开这个页面。</div>
+      <header class="top">
+        <div>
+          <h1>表情包菜单</h1>
+          <p>机器人每轮只会看到「使用区」里的编号和概要；新图先落在备选区，由你决定上不上架。</p>
+        </div>
+        <div class="stats" id="stats"></div>
+      </header>
+
+      <details class="panel menu-preview" id="previewBox">
+        <summary>查看机器人本轮会看到的菜单（<span id="previewCount">0</span> 条）</summary>
+        <pre id="preview">（暂无）</pre>
+      </details>
+
+      <div class="dropzone" id="dropzone">
+        <div class="dz-text">
+          <strong>上传表情包</strong>
+          <span>点击选择、拖拽图片到此处，或直接 Ctrl+V 粘贴截图。支持 jpg / png / gif / webp，可一次多选。</span>
+        </div>
+        <button class="btn primary" id="pickBtn" type="button">选择图片</button>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+        <span class="dz-progress" id="dzProgress"></span>
+      </div>
+
+      <section class="zone use" id="zoneUse">
+        <div class="zone-head">
+          <h2>使用区</h2>
+          <span class="count" id="countUse">0 张</span>
+          <span class="hint">给机器人看的菜单，只列这一区；可用 ← → 调整顺序</span>
+        </div>
+        <div class="grid" id="gridUse"></div>
+        <div class="empty" id="emptyUse" hidden>还没有给机器人用的表情。在下面的备选区点「给机器人用」即可上架。</div>
+      </section>
+
+      <section class="zone draft" id="zoneDraft">
+        <div class="zone-head">
+          <h2>备选区</h2>
+          <span class="count" id="countDraft">0 张</span>
+          <span class="hint">草稿仓库，机器人看不到</span>
+        </div>
+        <div class="grid" id="gridDraft"></div>
+        <div class="empty" id="emptyDraft" hidden>备选区是空的。上传新图，或让机器人存图后会出现在这里。</div>
+      </section>
+    </div>
+
+    <dialog class="lightbox" id="lightbox"><img id="lightboxImg" alt="预览" /></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

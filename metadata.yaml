@@ -1,0 +1,29 @@
+name: astrbot_plugin_sticker_menu
+display_name: "表情包菜单"
+short_desc: "机器人自己挑表情包，面板管理菜单"
+desc: |
+  每轮给机器人一小份表情包菜单，让它自己按语境调用工具发表情包。
+  使用区/备选区分离，视觉模型自动写概要，面板里可导入、编辑、上架。
+
+  特色：
+  - 模型看语境自己决定发不发、发哪张，不是死关键词触发。
+  - 机器人可以把聊天里的表情包存进备选区草稿，你上架才生效。
+  - 自动写概要，可选识别模型；留空用主聊天模型。
+  - GIF 原图保真发送，相同图片自动去重。
+  - 使用区最多 24 张，备选区最多 200 张。
+version: "0.1.0"
+logo: logo.png
+author: 克鱼斯缇娜
+repo: https://github.com/duvcb/astrbot-sticker-menu
+astrbot_version: ">=4.30.0"
+category: entertainment
+tags:
+  - sticker
+  - meme
+  - llm-tool
+  - webui
+views:
+  - name: menu
+    target: plugin_page
+    title: 表情包菜单
+    description: 管理使用区和备选区、编辑概要、导入图片

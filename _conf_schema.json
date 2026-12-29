@@ -1,0 +1,33 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "启用表情包菜单",
+    "hint": "关闭后不向模型注入菜单，send_sticker 也不会发送图片（仍可在面板里管理库存）。",
+    "default": true
+  },
+  "allow_steal": {
+    "type": "bool",
+    "description": "让机器人可以把表情包存进备选区",
+    "hint": "开启后机器人有 store_sticker 工具，看到合适的表情图会自己存进备选区（草稿）。存进来不会直接给机器人用，也不会发出去，要你在面板里把它放进使用区才会进菜单。关掉则机器人不能存图，只能你在面板上传。",
+    "default": true
+  },
+  "caption_provider_id": {
+    "type": "string",
+    "description": "入库识别模型",
+    "hint": "给新入库的表情包写概要用的视觉模型。留空则用当前主聊天模型；也可以选一个支持看图的模型。改完后新入库和点“重新识别”都会用这个模型。",
+    "default": "",
+    "_special": "select_provider"
+  },
+  "max_one_per_turn": {
+    "type": "bool",
+    "description": "每轮最多发一张图",
+    "hint": "开启后同一轮对话里第二次调用 send_sticker 会被拒绝，避免连发。",
+    "default": true
+  },
+  "caption_max_chars": {
+    "type": "int",
+    "description": "自动概要最长字数",
+    "hint": "视觉模型生成的概要会截断到这个长度以内，默认 12 字。",
+    "default": 12
+  }
+}
